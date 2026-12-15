@@ -46,6 +46,7 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
             sidebar_icon="mdi:account-hard-hat",
             module_url="/service_providers/service-providers-admin.js",
             require_admin=True,
+            config_panel_domain=DOMAIN,
         )
         hass.data[f"{DOMAIN}_frontend_registered"] = True
     return True
