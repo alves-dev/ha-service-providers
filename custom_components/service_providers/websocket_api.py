@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
+import voluptuous as vol
 from homeassistant.components import websocket_api
 
 from .storage import ProviderStore
@@ -132,7 +133,7 @@ async def delete_service(hass: Any, connection: Any, msg: dict[str, Any]) -> Non
 
 
 @websocket_api.websocket_command(
-    {"type": "service_providers/rating/set", "provider_id": str, "rating": dict}
+    {"type": "service_providers/rating/set", "provider_id": str, "rating": vol.Any(dict, None)}
 )
 @websocket_api.async_response
 async def set_rating(hass: Any, connection: Any, msg: dict[str, Any]) -> None:

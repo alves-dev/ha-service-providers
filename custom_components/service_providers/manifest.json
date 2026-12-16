@@ -1,10 +1,15 @@
 {
   "domain": "service_providers",
   "name": "Service Providers",
-  "version": "0.1.0",
+  "version": "2026.12.0",
   "documentation": "https://github.com/alves-dev/ha-service-providers",
-  "codeowners": ["@alves-dev"],
+  "codeowners": [
+    "@alves-dev"
+  ],
   "config_flow": false,
   "iot_class": "local_push",
-  "requirements": []
+  "requirements": [],
+  "categories": [
+    "helpers"
+  ]
 }

@@ -1,3 +1,5 @@
+const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[character]);
+
 class ServiceProvidersCard extends HTMLElement {
   setConfig(config) {
     this.config = config || {};
@@ -18,15 +20,19 @@ class ServiceProvidersCard extends HTMLElement {
 
   disconnectedCallback() {
     if (this._unsubscribe) this._unsubscribe();
+    this._unsubscribe = null;
+    this._loaded = false;
   }
 
   async load() {
     try {
       this._data = await this._hass.callWS({ type: "service_providers/list" });
-      this._unsubscribe = await this._hass.connection.subscribeEvents(
-        () => this.load(),
-        "service_providers_updated",
-      );
+      if (!this._unsubscribe) {
+        this._unsubscribe = await this._hass.connection.subscribeEvents(
+          () => this.load(), "service_providers_updated",
+        );
+      }
+      this._error = "";
       this.render();
     } catch (error) {
       this._error = error.message || "Não foi possível carregar os prestadores";
@@ -51,15 +57,15 @@ class ServiceProvidersCard extends HTMLElement {
     );
     const cards = providers.length
       ? providers.map((provider) => this.providerTemplate(provider)).join("")
-      : `<p class="empty">${this._error || (this._data.providers?.length ? "Nenhum prestador nesta categoria" : "Nenhum prestador registrado")}</p>`;
+      : `<p class="empty">${escapeHtml(this._error || (this._data.providers?.length ? "Nenhum prestador nesta categoria" : "Nenhum prestador registrado"))}</p>`;
 
     this.shadowRoot.innerHTML = `
-      <ha-card header="${this.config.title || "Prestadores de serviço"}">
+      <ha-card header="${escapeHtml(this.config.title || "Prestadores de serviço")}">
         <div class="content">
           <label>Categoria
             <select id="category">
               <option value="">Todas</option>
-              ${categories.map((category) => `<option value="${category.id}" ${category.id === this._selectedCategory ? "selected" : ""}>${category.name}</option>`).join("")}
+              ${categories.map((category) => `<option value="${category.id}" ${category.id === this._selectedCategory ? "selected" : ""}>${escapeHtml(category.name)}</option>`).join("")}
             </select>
           </label>
           ${!categories.length ? '<p class="hint">Não existem categorias cadastradas.</p>' : ""}
@@ -89,13 +95,15 @@ class ServiceProvidersCard extends HTMLElement {
   providerTemplate(provider) {
     const rating = provider.rating;
     const average = rating ? ((rating.price + rating.timeliness + rating.quality) / 3).toFixed(1).replace(".", ",") : null;
-    const service = (provider.services || []).sort((a, b) => (b.service_date || b.created_at || "").localeCompare(a.service_date || a.created_at || ""))[0];
+    const services = provider.services || [];
+    const dated = services.filter((item) => item.service_date);
+    const service = [...(dated.length ? dated : services)].sort((a, b) => (b.service_date || "").localeCompare(a.service_date || "") || (b.created_at || "").localeCompare(a.created_at || ""))[0];
     return `<article class="provider">
-      <h3>${provider.name}</h3>
+      <h3>${escapeHtml(provider.name)}</h3>
       <div class="categories">${(provider.categories || []).map((category) => category.name).join(" · ")}</div>
-      <div class="phone"><strong>Telefone</strong><br>${provider.phone}</div>
+      <div class="phone"><strong>Telefone</strong><br>${escapeHtml(provider.phone)}</div>
       ${rating ? `<div class="rating"><span>Preço ${rating.price}/5</span><span>Prazo ${rating.timeliness}/5</span><span>Qualidade ${rating.quality}/5</span></div><div class="average">Média ${average} ★</div>` : '<div class="muted">Sem avaliação</div>'}
-      <div class="service"><strong>Último serviço</strong><br>${service ? `${service.description ? `<span>${service.description}</span><br>` : ""}${service.service_date ? `<span>${this.formatDate(service.service_date)}</span>` : ""}${service.amount !== null && service.amount !== undefined ? ` · ${this.formatMoney(service.amount)}` : ""}` : '<span class="muted">Nenhum serviço registrado</span>'}</div>
+      <div class="service"><strong>Último serviço</strong><br>${service ? `${service.description ? `<span>${escapeHtml(service.description)}</span><br>` : ""}${service.service_date ? `<span>${this.formatDate(service.service_date)}</span>` : ""}${service.amount !== null && service.amount !== undefined ? ` · ${this.formatMoney(service.amount)}` : ""}` : '<span class="muted">Nenhum serviço registrado</span>'}</div>
     </article>`;
   }
 }

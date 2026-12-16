@@ -3,3 +3,9 @@
 __pycache__/
 *.py[cod]
 .DS_Store
+.idea/
+.venv/
+.env
+.coverage
+coverage.xml
+*.log

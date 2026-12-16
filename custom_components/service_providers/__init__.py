@@ -22,7 +22,7 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
     hass.data[DOMAIN] = store
     register(hass)
 
-    www_path = Path(__file__).parents[2] / "www"
+    www_path = Path(__file__).parent / "frontend"
     if not hass.data.get(f"{DOMAIN}_frontend_registered"):
         await hass.http.async_register_static_paths(
             [

@@ -55,3 +55,13 @@ def test_empty_service_is_valid():
         "amount": None,
         "comment": "",
     }
+
+
+def test_nonfinite_amount_is_rejected():
+    import pytest
+
+    from custom_components.service_providers.models import validate_amount
+
+    for value in ("NaN", "Infinity", "-Infinity"):
+        with pytest.raises(ValueError):
+            validate_amount(value)

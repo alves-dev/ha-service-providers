@@ -40,7 +40,7 @@ def validate_amount(value: Any) -> float | None:
         amount = Decimal(str(value))
     except (InvalidOperation, ValueError) as err:
         raise ValueError("O valor do serviço deve ser numérico") from err
-    if amount < 0:
+    if not amount.is_finite() or amount < 0:
         raise ValueError("O valor do serviço não pode ser negativo")
     return float(amount)
 

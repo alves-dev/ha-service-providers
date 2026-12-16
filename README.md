@@ -1,68 +1,35 @@
 # Service Providers
 
-Integração customizada para Home Assistant para cadastro e consulta de prestadores de serviço.
+![Version](https://img.shields.io/badge/Version-2026.12.0-41BDF5?style=flat-square)
+![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.8%2B-41BDF5?logo=homeassistant)
+![Marketplace](https://img.shields.io/badge/Marketplace-Custom%20Repository-18BC9C?style=flat-square)
+[![Quality Gate](https://sonar.alves-dev.com/api/project_badges/measure?project=ha-service-providers&metric=alert_status)](https://sonar.alves-dev.com/dashboard?id=ha-service-providers)
+[![Coverage](https://sonar.alves-dev.com/api/project_badges/measure?project=ha-service-providers&metric=coverage)](https://sonar.alves-dev.com/dashboard?id=ha-service-providers)
 
-O escopo funcional e as decisões da V1 estão definidos no [Software Design Document](docs/service-providers-sdd.md).
+Integração local para cadastrar prestadores de serviço, categorias, avaliações e histórico de serviços no Home Assistant. O painel administrativo permite gerenciar os dados; um card de consulta permite filtrar prestadores por categoria. Os dados permanecem na instância local.
 
-## Status da implementação
+## Marketplace availability
 
-A branch `develop` contém uma primeira implementação funcional:
+A integração está disponível como Marketplace custom repository. A integração deve ser adicionada ao Marketplace como **repositório personalizado** de integração; não faz parte do catálogo padrão.
 
-- modelo e validações de categorias, prestadores, avaliações e serviços;
-- persistência versionada usando `homeassistant.helpers.storage.Store`;
-- operações CRUD protegidas por usuário administrador via WebSocket API;
-- painel administrativo visual restrito a administradores;
-- consulta somente leitura via WebSocket API;
-- card Lovelace responsivo para listar e filtrar prestadores;
-- atualização do card quando os dados mudam;
-- testes automatizados das regras de domínio e persistência.
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=alves-dev&repository=ha-service-providers&category=integration)
 
-## Estrutura
+<!-- ha-marketplace:exclude-start -->
+Adicione `https://github.com/alves-dev/ha-service-providers` como repositório personalizado de integração e instale-o. Alternativamente, copie `custom_components/service_providers` para `config/custom_components/`.
+<!-- ha-marketplace:exclude-end -->
 
-```text
-custom_components/service_providers/  # integração backend
-www/service-providers-admin.js        # painel administrativo
-www/service-providers-card.js         # card Lovelace
-tests/                                # testes das regras de domínio
-docs/service-providers-sdd.md         # especificação funcional
+## Configuração e uso
+
+Adicione `service_providers:` ao `configuration.yaml` e reinicie o Home Assistant. Administradores podem abrir **Service Providers** na barra lateral e cadastrar categorias antes dos prestadores. Serviços e avaliações são opcionais. A exclusão de uma categoria em uso é bloqueada.
+
+Para usar o card, registre `/service_providers/service-providers-card.js` como recurso de dashboard JavaScript em modo módulo e adicione um card manual:
+
+```yaml
+type: custom:service-providers-card
 ```
 
-## Decisões técnicas
+O seletor de categoria filtra a lista; o card é somente leitura. Alterações são armazenadas no armazenamento interno do Home Assistant.
 
-- A integração é carregada via `service_providers:` no `configuration.yaml`.
-- Os dados são persistidos no `Store` do Home Assistant com schema versionado.
-- A exclusão de categoria em uso é bloqueada para preservar a integridade referencial.
-- A lista padrão do painel e do card é ordenada por nome crescente.
-- O painel é registrado automaticamente na barra lateral e exige usuário administrador.
-- O card continua sendo um recurso Lovelace separado e somente leitura.
-- A integração não envia dados para serviços externos.
+## Documentação técnica
 
-## Instalação manual para desenvolvimento
-
-1. Copie `custom_components/service_providers` para o diretório `config/custom_components/` da instância do Home Assistant.
-2. Adicione `service_providers:` ao `configuration.yaml` e reinicie o Home Assistant.
-3. O painel administrativo `Service Providers` será registrado automaticamente na barra lateral para administradores.
-4. Registre `/service_providers/service-providers-card.js` como recurso Lovelace JavaScript em modo módulo.
-5. Adicione o card com o tipo `custom:service-providers-card`.
-
-A integração publica os arquivos frontend em `/service_providers/` e mantém os dados no armazenamento interno do Home Assistant.
-
-## WebSocket API
-
-A mensagem `service_providers/list` pode ser chamada por qualquer usuário autenticado. Operações de criação, edição e exclusão exigem usuário administrador e usam os tipos:
-
-- `service_providers/category/add`, `category/update`, `category/delete`;
-- `service_providers/provider/add`, `provider/update`, `provider/delete`;
-- `service_providers/service/add`, `service/update`, `service/delete`;
-- `service_providers/rating/set`.
-
-## Verificação local
-
-```bash
-python3 -m pytest -q
-python3 -m ruff check .
-python3 -m ruff format --check .
-python3 -m compileall -q custom_components tests
-node --check www/service-providers-card.js
-node --check www/service-providers-admin.js
-```
+Consulte o [guia de desenvolvimento](docs/development.md), a [compatibilidade](docs/compatibility.md) e o [documento de projeto](docs/service-providers-sdd.md).
