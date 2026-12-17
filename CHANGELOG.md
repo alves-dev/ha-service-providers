@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.12.1] - 2026-12-16
+
+### Changed
+
+- Configuração da integração exclusivamente pela interface do Home Assistant.
+
 ## [2026.12.0] - 2026-12-16
 
 ### Changed

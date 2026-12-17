@@ -11,7 +11,10 @@ EVENT_UPDATED = "service_providers_updated"
 
 
 def _store(hass: Any) -> ProviderStore:
-    return hass.data["service_providers"]
+    store = hass.data.get("service_providers")
+    if store is None:
+        raise ValueError("A integração Service Providers não está configurada")
+    return store
 
 
 def _require_admin(connection: Any) -> None:
@@ -38,7 +41,12 @@ async def _run_write(hass: Any, connection: Any, msg: dict[str, Any], operation:
 @websocket_api.websocket_command({"type": "service_providers/list"})
 @websocket_api.async_response
 async def list_command(hass: Any, connection: Any, msg: dict[str, Any]) -> None:
-    connection.send_result(msg["id"], await _store(hass).async_list())
+    try:
+        result = await _store(hass).async_list()
+    except ValueError as error:
+        _send_error(connection, msg, error)
+        return
+    connection.send_result(msg["id"], result)
 
 
 @websocket_api.websocket_command({"type": "service_providers/category/add", "name": str})

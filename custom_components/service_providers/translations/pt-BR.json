@@ -1,0 +1,13 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Service Providers",
+        "description": "Adicione a integração para gerenciar contatos e histórico de serviços localmente."
+      }
+    },
+    "abort": {
+      "already_configured": "Service Providers já está configurado."
+    }
+  }
+}
