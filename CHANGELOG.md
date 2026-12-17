@@ -1,5 +1,15 @@
 # Changelog
 
+## [2026.12.2] - 2026-12-17
+
+### Added
+
+- Média das avaliações em destaque no painel e link para WhatsApp no card.
+
+### Changed
+
+- Aparência do painel e do card adaptada ao tema do Home Assistant.
+
 ## [2026.12.1] - 2026-12-16
 
 ### Changed
