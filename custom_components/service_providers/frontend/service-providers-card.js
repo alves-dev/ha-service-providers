@@ -51,7 +51,7 @@ class ServiceProvidersCard extends HTMLElement {
   whatsappNumber(phone) {
     const text = String(phone || "").trim();
     if (!/^[+\d\s().-]+$/.test(text) || (text.match(/\+/g) || []).length > 1 || (text.includes("+") && !text.startsWith("+"))) return null;
-    const digits = text.replace(/\D/g, "");
+    const digits = text.replaceAll(/\D/g, "");
     if (text.startsWith("+")) return /^[1-9]\d{7,14}$/.test(digits) ? digits : null;
     if (/^55\d{10,11}$/.test(digits)) return digits;
     if (/^[1-9]\d{9,10}$/.test(digits)) return `55${digits}`;
