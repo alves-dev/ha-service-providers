@@ -1,17 +1,35 @@
 # Service Providers
 
-Integração customizada para Home Assistant para cadastro e consulta de prestadores de serviço.
+![Version](https://img.shields.io/badge/Version-2026.12.0-41BDF5?style=flat-square)
+![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.8%2B-41BDF5?logo=homeassistant)
+![Marketplace](https://img.shields.io/badge/Marketplace-Custom%20Repository-18BC9C?style=flat-square)
+[![Quality Gate](https://sonar.alves-dev.com/api/project_badges/measure?project=ha-service-providers&metric=alert_status)](https://sonar.alves-dev.com/dashboard?id=ha-service-providers)
+[![Coverage](https://sonar.alves-dev.com/api/project_badges/measure?project=ha-service-providers&metric=coverage)](https://sonar.alves-dev.com/dashboard?id=ha-service-providers)
 
-O escopo funcional e as decisões da V1 estão definidos no [Software Design Document](docs/service-providers-sdd.md).
+Integração local para cadastrar prestadores de serviço, categorias, avaliações e histórico de serviços no Home Assistant. O painel administrativo permite gerenciar os dados; um card de consulta permite filtrar prestadores por categoria. Os dados permanecem na instância local.
 
-## Status
+## Marketplace availability
 
-Repositório inicial criado. A implementação será feita em partes, começando pela base da integração e persistência.
+A integração está disponível como Marketplace custom repository. A integração deve ser adicionada ao Marketplace como **repositório personalizado** de integração; não faz parte do catálogo padrão.
 
-## Domínio
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=alves-dev&repository=ha-service-providers&category=integration)
 
-`service_providers`
+<!-- ha-marketplace:exclude-start -->
+Adicione `https://github.com/alves-dev/ha-service-providers` como repositório personalizado de integração e instale-o. Alternativamente, copie `custom_components/service_providers` para `config/custom_components/`.
+<!-- ha-marketplace:exclude-end -->
 
-## Desenvolvimento
+## Configuração e uso
 
-Os detalhes de arquitetura, validações, autorização, persistência e card Lovelace estão documentados no SDD.
+Adicione `service_providers:` ao `configuration.yaml` e reinicie o Home Assistant. Administradores podem abrir **Service Providers** na barra lateral e cadastrar categorias antes dos prestadores. Serviços e avaliações são opcionais. A exclusão de uma categoria em uso é bloqueada.
+
+Para usar o card, registre `/service_providers/service-providers-card.js` como recurso de dashboard JavaScript em modo módulo e adicione um card manual:
+
+```yaml
+type: custom:service-providers-card
+```
+
+O seletor de categoria filtra a lista; o card é somente leitura. Alterações são armazenadas no armazenamento interno do Home Assistant.
+
+## Documentação técnica
+
+Consulte o [guia de desenvolvimento](docs/development.md), a [compatibilidade](docs/compatibility.md) e o [documento de projeto](docs/service-providers-sdd.md).
