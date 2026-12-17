@@ -91,3 +91,42 @@ test('card shows an error and selects dated service before undated records', asy
   assert.doesNotMatch(html, /Sem data/);
   assert.match(html, /R\$\s*0,00/);
 });
+
+
+test('category icons appear in card tags and legacy categories use a default', () => {
+  const card = loadComponent('service-providers-card', 'service-providers-card.js');
+  const html = card.providerTemplate({ ...provider, categories: [
+    { name: 'Elétrica', icon: 'mdi:flash' }, { name: 'Antiga' },
+  ] });
+  assert.match(html, /icon="mdi:flash"/);
+  assert.match(html, /icon="mdi:tag-outline"/);
+  const escaped = card.providerTemplate({ ...provider, categories: [{ name: 'Teste', icon: 'mdi:bad"onclick' }] });
+  assert.match(escaped, /mdi:bad&amp;quot;onclick|mdi:bad&quot;onclick/);
+});
+
+test('category dialog submits icon changes and supports cancel/preview', () => {
+  const panel = loadComponent('service-providers-admin', 'service-providers-admin.js');
+  let submitted;
+  let closed = 0;
+  const nameInput = { value: 'Nova' };
+  const iconInput = { value: 'mdi:flash', addEventListener: (event, callback) => { iconInput.preview = callback; } };
+  const form = { elements: { namedItem: (name) => name === 'name' ? nameInput : iconInput }, addEventListener: (event, callback) => { form.submit = callback; } };
+  const preview = { setAttribute: (name, value) => { preview.value = value; } };
+  panel.dialog = () => ({ querySelector: (selector) => selector === 'form' ? form : selector === '[name="icon"]' ? iconInput : preview, close: () => { closed++; } });
+  panel.command = (message) => { submitted = message; };
+  panel.categoryDialog({ id: 'cat-1', name: 'Antiga', icon: 'mdi:tag-outline' });
+  iconInput.value = 'mdi:brush';
+  iconInput.preview();
+  form.submit({ preventDefault() {}, submitter: { value: 'save' }, target: form });
+  assert.equal(preview.value, 'mdi:brush');
+  assert.equal(submitted.type, 'service_providers/category/update');
+  assert.equal(submitted.icon, 'mdi:brush');
+  assert.equal(submitted.category_id, 'cat-1');
+  assert.equal(closed, 1);
+
+  submitted = null;
+  panel.categoryDialog();
+  form.submit({ preventDefault() {}, submitter: { value: 'cancel' }, target: form });
+  assert.equal(submitted, null);
+  assert.equal(closed, 2);
+});

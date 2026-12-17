@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.12.3] - 2026-12-17
+
+### Added
+
+- Ícones personalizados nas categorias, exibidos no painel e no card de prestadores.
+
 ## [2026.12.2] - 2026-12-17
 
 ### Added
