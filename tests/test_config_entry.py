@@ -67,7 +67,7 @@ def test_entry_reload_registers_websocket_once_and_removes_panel(monkeypatch):
         monkeypatch.setitem(sys.modules, "homeassistant.components", components)
         monkeypatch.setitem(sys.modules, "homeassistant.components.http", http)
         monkeypatch.setitem(sys.modules, websocket.__name__, websocket)
-        store = SimpleNamespace(async_load=AsyncMock())
+        store = SimpleNamespace(async_load=AsyncMock(), async_close=AsyncMock())
         monkeypatch.setattr(integration, "ProviderStore", lambda hass: store)
         hass = SimpleNamespace(
             data={}, http=SimpleNamespace(async_register_static_paths=AsyncMock())
@@ -83,5 +83,36 @@ def test_entry_reload_registers_websocket_once_and_removes_panel(monkeypatch):
         assert websocket.register.call_count == 1
         assert panel.async_register_panel.await_count == 2
         frontend.async_remove_panel.assert_called_once_with(hass, "service-providers")
+        store.async_close.assert_awaited_once()
+
+        panel.async_register_panel.side_effect = RuntimeError("panel failed")
+        with pytest.raises(RuntimeError, match="panel failed"):
+            await integration.async_setup_entry(hass, entry)
+        assert integration.DOMAIN not in hass.data
 
     asyncio.run(scenario())
+
+
+def test_websocket_returns_error_when_integration_is_unloaded(monkeypatch):
+    def decorator(*args, **kwargs):
+        return lambda function: function
+
+    websocket_api = SimpleNamespace(websocket_command=decorator, async_response=lambda f: f)
+    components = ModuleType("homeassistant.components")
+    components.websocket_api = websocket_api
+    monkeypatch.setitem(sys.modules, "homeassistant", ModuleType("homeassistant"))
+    monkeypatch.setitem(sys.modules, "homeassistant.components", components)
+    sys.modules.pop("custom_components.service_providers.websocket_api", None)
+    api = importlib.import_module("custom_components.service_providers.websocket_api")
+    hass = SimpleNamespace(data={}, bus=SimpleNamespace(async_fire=Mock()))
+    connection = SimpleNamespace(user=SimpleNamespace(is_admin=True), send_error=Mock())
+    asyncio.run(api.list_command(hass, connection, {"id": 1}))
+    connection.send_error.assert_called_with(
+        1, "validation_error", "A integração Service Providers não está configurada"
+    )
+    asyncio.run(api.add_category(hass, connection, {"id": 2, "name": "teste"}))
+    connection.send_error.assert_called_with(
+        2, "validation_error", "A integração Service Providers não está configurada"
+    )
+    hass.bus.async_fire.assert_not_called()
+    sys.modules.pop("custom_components.service_providers.websocket_api", None)

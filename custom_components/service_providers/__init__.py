@@ -12,7 +12,7 @@ from .storage import ProviderStore
 DOMAIN = "service_providers"
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+async def async_setup_entry(hass: HomeAssistant, _entry: ConfigEntry) -> bool:
     """Load data and expose the administration panel for a config entry."""
     from homeassistant.components import panel_custom
     from homeassistant.components.http import StaticPathConfig
@@ -58,10 +58,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     return True
 
 
-async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+async def async_unload_entry(hass: HomeAssistant, _entry: ConfigEntry) -> bool:
     """Remove the panel without deleting the stored provider data."""
     from homeassistant.components import frontend
 
     frontend.async_remove_panel(hass, "service-providers")
-    hass.data.pop(DOMAIN, None)
+    store = hass.data.pop(DOMAIN)
+    await store.async_close()
     return True
