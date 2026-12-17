@@ -37,3 +37,26 @@ def test_store_allows_empty_service_and_removes_provider_services():
         assert store.data["services"] == {}
 
     asyncio.run(scenario())
+
+
+def test_close_waits_for_pending_write():
+    async def scenario():
+        store = ProviderStore(None)
+        entered = asyncio.Event()
+        release = asyncio.Event()
+
+        async def save():
+            entered.set()
+            await release.wait()
+
+        store._save = save
+        write = asyncio.create_task(store.async_add_category("Teste"))
+        await entered.wait()
+        close = asyncio.create_task(store.async_close())
+        await asyncio.sleep(0)
+        assert not close.done()
+        release.set()
+        await write
+        await close
+
+    asyncio.run(scenario())

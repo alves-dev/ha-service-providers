@@ -7,7 +7,7 @@
   "codeowners": [
     "@alves-dev"
   ],
-  "config_flow": false,
+  "config_flow": true,
   "dependencies": [
     "http"
   ],
@@ -15,5 +15,5 @@
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/alves-dev/ha-service-providers/issues",
   "requirements": [],
-  "version": "2026.12.0"
+  "version": "2026.12.1"
 }

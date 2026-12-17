@@ -51,6 +51,11 @@ class ProviderStore:
             else {},
         }
 
+    async def async_close(self) -> None:
+        """Wait for any in-flight writes before unloading the integration."""
+        async with self._lock:
+            return
+
     async def _save(self) -> None:
         if self._store is not None:
             await self._store.async_save(deepcopy(self.data))

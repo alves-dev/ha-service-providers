@@ -1,0 +1,13 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Service Providers",
+        "description": "Add Service Providers to manage your contacts and service history locally."
+      }
+    },
+    "abort": {
+      "already_configured": "Service Providers is already configured."
+    }
+  }
+}

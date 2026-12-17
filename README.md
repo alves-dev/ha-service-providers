@@ -1,6 +1,6 @@
 # Service Providers
 
-![Version](https://img.shields.io/badge/Version-2026.12.0-41BDF5?style=flat-square)
+![Version](https://img.shields.io/badge/Version-2026.12.1-41BDF5?style=flat-square)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.8%2B-41BDF5?logo=homeassistant)
 ![Marketplace](https://img.shields.io/badge/Marketplace-Custom%20Repository-18BC9C?style=flat-square)
 [![Quality Gate](https://sonar.alves-dev.com/api/project_badges/measure?project=ha-service-providers&metric=alert_status)](https://sonar.alves-dev.com/dashboard?id=ha-service-providers)
@@ -20,7 +20,7 @@ Adicione `https://github.com/alves-dev/ha-service-providers` como repositório p
 
 ## Configuração e uso
 
-Adicione `service_providers:` ao `configuration.yaml` e reinicie o Home Assistant. Administradores podem abrir **Service Providers** na barra lateral e cadastrar categorias antes dos prestadores. Serviços e avaliações são opcionais. A exclusão de uma categoria em uso é bloqueada.
+Após instalar e reiniciar o Home Assistant, acesse **Configurações → Dispositivos e serviços → Adicionar integração**, procure **Service Providers** e confirme. Administradores podem abrir **Service Providers** na barra lateral e cadastrar categorias antes dos prestadores. Serviços e avaliações são opcionais. A exclusão de uma categoria em uso é bloqueada.
 
 Para usar o card, registre `/service_providers/service-providers-card.js` como recurso de dashboard JavaScript em modo módulo e adicione um card manual:
 
