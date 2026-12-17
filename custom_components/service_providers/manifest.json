@@ -11,5 +11,9 @@
   "requirements": [],
   "categories": [
     "helpers"
+  ],
+  "issue_tracker": "https://github.com/alves-dev/ha-service-providers/issues",
+  "dependencies": [
+    "http"
   ]
 }
