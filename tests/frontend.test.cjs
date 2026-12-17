@@ -91,3 +91,15 @@ test('card shows an error and selects dated service before undated records', asy
   assert.doesNotMatch(html, /Sem data/);
   assert.match(html, /R\$\s*0,00/);
 });
+
+
+test('category icons appear in card tags and legacy categories use a default', () => {
+  const card = loadComponent('service-providers-card', 'service-providers-card.js');
+  const html = card.providerTemplate({ ...provider, categories: [
+    { name: 'Elétrica', icon: 'mdi:flash' }, { name: 'Antiga' },
+  ] });
+  assert.match(html, /icon="mdi:flash"/);
+  assert.match(html, /icon="mdi:tag-outline"/);
+  const escaped = card.providerTemplate({ ...provider, categories: [{ name: 'Teste', icon: 'mdi:bad"onclick' }] });
+  assert.match(escaped, /mdi:bad&amp;quot;onclick|mdi:bad&quot;onclick/);
+});

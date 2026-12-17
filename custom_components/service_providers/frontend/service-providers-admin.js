@@ -52,8 +52,8 @@ class ServiceProvidersAdmin extends HTMLElement {
           <section class="panel categories-panel" aria-labelledby="categories-title">
             <div class="section-heading"><div><span class="eyebrow">ORGANIZAÇÃO</span><h2 id="categories-title">Categorias <span class="count">${categories.length}</span></h2></div><ha-icon class="section-icon" icon="mdi:shape-outline"></ha-icon></div>
             <p class="section-description">Agrupe os prestadores por tipo de serviço.</p>
-            <form id="category-form" class="inline-form"><label class="sr-only" for="category-name">Nome da categoria</label><input id="category-name" name="name" required placeholder="Nome da categoria"><button aria-label="Adicionar categoria"><ha-icon icon="mdi:plus"></ha-icon><span>Adicionar</span></button></form>
-            <ul class="category-list">${categories.map((category) => `<li><span class="category-name"><ha-icon icon="mdi:tag-outline"></ha-icon>${escapeHtml(category.name)}</span><button class="text-button" data-edit-category="${category.id}" aria-label="Editar categoria ${escapeHtml(category.name)}">Editar</button><button class="text-button danger" data-delete-category="${category.id}" aria-label="Excluir categoria ${escapeHtml(category.name)}">Excluir</button></li>`).join("") || '<li class="empty-category">Nenhuma categoria cadastrada.</li>'}</ul>
+            <button id="new-category" class="secondary category-add"><ha-icon icon="mdi:plus"></ha-icon> Nova categoria</button>
+            <ul class="category-list">${categories.map((category) => `<li><span class="category-name"><ha-icon icon="${escapeHtml(category.icon || "mdi:tag-outline")}"></ha-icon>${escapeHtml(category.name)}</span><button class="text-button" data-edit-category="${category.id}" aria-label="Editar categoria ${escapeHtml(category.name)}">Editar</button><button class="text-button danger" data-delete-category="${category.id}" aria-label="Excluir categoria ${escapeHtml(category.name)}">Excluir</button></li>`).join("") || '<li class="empty-category">Nenhuma categoria cadastrada.</li>'}</ul>
           </section>
           <section class="panel providers-panel" aria-labelledby="providers-title">
             <div class="section-heading"><div><span class="eyebrow">CONTATOS</span><h2 id="providers-title">Prestadores <span class="count">${providers.length}</span></h2></div><ha-icon class="section-icon" icon="mdi:account-group-outline"></ha-icon></div>
@@ -77,6 +77,7 @@ class ServiceProvidersAdmin extends HTMLElement {
         button ha-icon { --mdc-icon-size:18px; } button:hover { filter:brightness(.94); } button:disabled { opacity:.55; cursor:wait; } button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:2px solid var(--primary-color); outline-offset:2px; }
         .primary-action { min-height:44px; white-space:nowrap; } .text-button, button.secondary { background:transparent; color:var(--primary-color); border-color:var(--divider-color); } button.danger { background:transparent; color:var(--error-color); border-color:var(--divider-color); }
         input:not([type=checkbox]), select, textarea { width:100%; min-width:0; min-height:42px; padding:10px 12px; border:1px solid var(--divider-color); border-radius:8px; color:var(--primary-text-color); background:var(--card-background-color); } textarea { min-height:90px; resize:vertical; }
+        .category-add { width:100%; } .icon-field { display:grid; gap:7px; } .icon-field label { font-size:.85rem; font-weight:600; } .icon-input { display:flex; align-items:center; gap:10px; } .icon-preview { color:var(--primary-color); padding:9px; border-radius:8px; background:var(--secondary-background-color); box-sizing:content-box; } .icon-help { color:var(--secondary-text-color); font-size:.8rem; line-height:1.4; }
         .inline-form { display:flex; gap:8px; } .inline-form input { flex:1; } .inline-form button { flex-shrink:0; }
         .category-list { list-style:none; margin:16px 0 0; padding:0; } .category-list li { display:flex; align-items:center; gap:6px; padding:11px 0; border-bottom:1px solid var(--divider-color); } .category-list li:last-child { border:0; } .category-name { display:flex; align-items:center; gap:8px; flex:1; min-width:0; overflow-wrap:anywhere; font-weight:500; } .category-name ha-icon { flex:none; color:var(--secondary-text-color); --mdc-icon-size:18px; } .category-list button { padding:6px; min-height:34px; border:0; font-size:.78rem; }
         .empty-category { color:var(--secondary-text-color); font-size:.875rem; }
@@ -107,9 +108,9 @@ class ServiceProvidersAdmin extends HTMLElement {
   }
 
   bind() {
-    this.querySelector("#category-form")?.addEventListener("submit", (event) => { event.preventDefault(); this.command({ type: "service_providers/category/add", name: event.target.elements.namedItem("name").value }); });
+    this.querySelector("#new-category")?.addEventListener("click", () => this.categoryDialog());
     this.querySelector("#new-provider")?.addEventListener("click", () => this.providerDialog());
-    this.querySelectorAll("[data-edit-category]").forEach((button) => button.addEventListener("click", () => { const category = this.categories.find((item) => item.id === button.dataset.editCategory); const name = prompt("Nome da categoria", category.name); if (name !== null) this.command({ type: "service_providers/category/update", category_id: category.id, name }); }));
+    this.querySelectorAll("[data-edit-category]").forEach((button) => button.addEventListener("click", () => this.categoryDialog(this.categories.find((item) => item.id === button.dataset.editCategory))));
     this.querySelectorAll("[data-delete-category]").forEach((button) => button.addEventListener("click", () => { if (confirm("Excluir esta categoria? Categorias em uso não podem ser excluídas.")) this.command({ type: "service_providers/category/delete", category_id: button.dataset.deleteCategory }); }));
     this.querySelectorAll("[data-edit-provider]").forEach((button) => button.addEventListener("click", () => this.providerDialog(this.providers.find((item) => item.id === button.dataset.editProvider))));
     this.querySelectorAll("[data-delete-provider]").forEach((button) => button.addEventListener("click", () => { if (confirm("Excluir este prestador e seus serviços?")) this.command({ type: "service_providers/provider/delete", provider_id: button.dataset.deleteProvider }); }));
@@ -121,6 +122,21 @@ class ServiceProvidersAdmin extends HTMLElement {
   }
 
   dialog(content) { const element = document.createElement("dialog"); element.innerHTML = content; this.append(element); element.addEventListener("close", () => element.remove(), { once: true }); element.showModal(); return element; }
+
+  categoryDialog(category = null) {
+    const icon = category?.icon || "mdi:tag-outline";
+    const dialog = this.dialog(`<form method="dialog" class="form-grid"><h2>${category ? "Editar" : "Nova"} categoria</h2><label for="category-name">Nome</label><input id="category-name" name="name" required placeholder="Nome da categoria" value="${escapeHtml(category?.name || "")}"><div class="icon-field"><label for="category-icon">Ícone</label><div class="icon-input"><ha-icon class="icon-preview" icon="${escapeHtml(icon)}"></ha-icon><input id="category-icon" name="icon" list="category-icon-options" value="${escapeHtml(icon)}" placeholder="mdi:tag-outline" pattern="mdi:[a-z0-9]+(-[a-z0-9]+)*" maxlength="100"></div><datalist id="category-icon-options"><option value="mdi:tag-outline"><option value="mdi:hammer-wrench"><option value="mdi:brush"><option value="mdi:flash"><option value="mdi:water"><option value="mdi:car-wrench"><option value="mdi:truck"><option value="mdi:food"><option value="mdi:account-hard-hat"></datalist><span class="icon-help">Escolha uma sugestão ou informe um ícone Material Design, por exemplo mdi:hammer-wrench.</span></div><div class="actions"><button value="cancel" formnovalidate class="secondary">Cancelar</button><button value="save">Salvar</button></div></form>`);
+    const iconInput = dialog.querySelector('[name="icon"]');
+    iconInput.addEventListener("input", () => { dialog.querySelector(".icon-preview").setAttribute("icon", iconInput.value || "mdi:tag-outline"); });
+    dialog.querySelector("form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (event.submitter?.value === "cancel") { dialog.close(); return; }
+      const name = event.target.elements.namedItem("name").value;
+      const iconValue = iconInput.value.trim();
+      dialog.close();
+      this.command(category ? { type: "service_providers/category/update", category_id: category.id, name, icon: iconValue } : { type: "service_providers/category/add", name, icon: iconValue });
+    });
+  }
 
   providerDialog(provider = null) {
     const selected = new Set(provider?.category_ids || []);

@@ -8,6 +8,7 @@ from uuid import uuid4
 from .models import (
     SCHEMA_VERSION,
     category_key,
+    normalize_category_icon,
     normalize_category_name,
     normalize_provider,
     normalize_service,
@@ -81,8 +82,9 @@ class ProviderStore:
             provider["services"] = provider_services
         return {"categories": list(categories.values()), "providers": list(providers.values())}
 
-    async def async_add_category(self, name: str) -> dict[str, Any]:
+    async def async_add_category(self, name: str, icon: str | None = None) -> dict[str, Any]:
         normalized = normalize_category_name(name)
+        normalized_icon = normalize_category_icon(icon)
 
         def add() -> dict[str, Any]:
             if any(
@@ -90,13 +92,20 @@ class ProviderStore:
                 for item in self.data["categories"].values()
             ):
                 raise ValueError("Já existe uma categoria com esse nome")
-            category = {"id": uuid4().hex, "name": normalized, "created_at": now_iso()}
+            category = {
+                "id": uuid4().hex,
+                "name": normalized,
+                "icon": normalized_icon,
+                "created_at": now_iso(),
+            }
             self.data["categories"][category["id"]] = category
             return deepcopy(category)
 
         return await self._mutate(add)
 
-    async def async_update_category(self, category_id: str, name: str) -> dict[str, Any]:
+    async def async_update_category(
+        self, category_id: str, name: str, icon: str | None = None
+    ) -> dict[str, Any]:
         normalized = normalize_category_name(name)
 
         def update() -> dict[str, Any]:
@@ -108,7 +117,10 @@ class ProviderStore:
                 for item in self.data["categories"].values()
             ):
                 raise ValueError("Já existe uma categoria com esse nome")
+            normalized_icon = normalize_category_icon(icon) if icon is not None else None
             category["name"] = normalized
+            if normalized_icon is not None:
+                category["icon"] = normalized_icon
             return deepcopy(category)
 
         return await self._mutate(update)
