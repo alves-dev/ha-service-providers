@@ -48,7 +48,7 @@ async def async_setup_entry(hass: HomeAssistant, _entry: ConfigEntry) -> bool:
             frontend_url_path="service-providers",
             sidebar_title="Service Providers",
             sidebar_icon="mdi:account-hard-hat",
-            module_url="/service_providers/service-providers-admin.js?v=20261216-1",
+            module_url="/service_providers/service-providers-admin.js?v=20261217-2",
             require_admin=True,
             config_panel_domain=DOMAIN,
         )

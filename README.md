@@ -1,6 +1,6 @@
 # Service Providers
 
-![Version](https://img.shields.io/badge/Version-2026.12.1-41BDF5?style=flat-square)
+![Version](https://img.shields.io/badge/Version-2026.12.3-41BDF5?style=flat-square)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.8%2B-41BDF5?logo=homeassistant)
 ![Marketplace](https://img.shields.io/badge/Marketplace-Custom%20Repository-18BC9C?style=flat-square)
 [![Quality Gate](https://sonar.alves-dev.com/api/project_badges/measure?project=ha-service-providers&metric=alert_status)](https://sonar.alves-dev.com/dashboard?id=ha-service-providers)
@@ -20,15 +20,17 @@ Adicione `https://github.com/alves-dev/ha-service-providers` como repositório p
 
 ## Configuração e uso
 
-Após instalar e reiniciar o Home Assistant, acesse **Configurações → Dispositivos e serviços → Adicionar integração**, procure **Service Providers** e confirme. Administradores podem abrir **Service Providers** na barra lateral e cadastrar categorias antes dos prestadores. Serviços e avaliações são opcionais. A exclusão de uma categoria em uso é bloqueada.
+Após instalar e reiniciar o Home Assistant, acesse **Configurações → Dispositivos e serviços → Adicionar integração**, procure **Service Providers** e confirme. Administradores podem abrir **Service Providers** na barra lateral e cadastrar categorias antes dos prestadores. Ao criar ou editar categorias, escolha um ícone Material Design no formato `mdi:nome-do-icone`. Serviços e avaliações são opcionais. A exclusão de uma categoria em uso é bloqueada.
 
-Para usar o card, registre `/service_providers/service-providers-card.js` como recurso de dashboard JavaScript em modo módulo e adicione um card manual:
+Para usar o card, registre `/service_providers/service-providers-card.js?v=20261217-2` como recurso de dashboard JavaScript em modo módulo e adicione um card manual:
 
 ```yaml
 type: custom:service-providers-card
 ```
 
-O seletor de categoria filtra a lista; o card é somente leitura. Alterações são armazenadas no armazenamento interno do Home Assistant.
+Se o card já estava instalado, edite o recurso existente em **Configurações → Dashboards → menu → Recursos** para usar a URL acima e atualize a página.
+
+O seletor de categoria filtra a lista; o card é somente leitura e mostra a média das avaliações. O botão WhatsApp abre uma conversa em outra aba para números brasileiros com DDD ou números internacionais com código do país (prefixo `+`). Informe o DDD ou o código do país no cadastro para habilitar o botão. Alterações são armazenadas no armazenamento interno do Home Assistant.
 
 ## Documentação técnica
 

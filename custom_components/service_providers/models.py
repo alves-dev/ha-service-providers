@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from typing import Any
@@ -56,6 +57,14 @@ def validate_service_date(value: Any) -> str | None:
 
 def normalize_category_name(value: Any) -> str:
     return " ".join(_text(value, "Nome da categoria", True).split())
+
+
+def normalize_category_icon(value: Any) -> str:
+    """Accept a Material Design icon name or use the default tag icon."""
+    icon = _text(value, "Ícone") or "mdi:tag-outline"
+    if not re.fullmatch(r"mdi:[a-z0-9]+(?:-[a-z0-9]+)*", icon) or len(icon) > 100:
+        raise ValueError("O ícone deve usar o formato mdi:nome-do-icone")
+    return icon
 
 
 def category_key(value: str) -> str:

@@ -49,14 +49,23 @@ async def list_command(hass: Any, connection: Any, msg: dict[str, Any]) -> None:
     connection.send_result(msg["id"], result)
 
 
-@websocket_api.websocket_command({"type": "service_providers/category/add", "name": str})
+@websocket_api.websocket_command(
+    {"type": "service_providers/category/add", "name": str, vol.Optional("icon"): str}
+)
 @websocket_api.async_response
 async def add_category(hass: Any, connection: Any, msg: dict[str, Any]) -> None:
-    await _run_write(hass, connection, msg, lambda: _store(hass).async_add_category(msg["name"]))
+    await _run_write(
+        hass, connection, msg, lambda: _store(hass).async_add_category(msg["name"], msg.get("icon"))
+    )
 
 
 @websocket_api.websocket_command(
-    {"type": "service_providers/category/update", "category_id": str, "name": str}
+    {
+        "type": "service_providers/category/update",
+        "category_id": str,
+        "name": str,
+        vol.Optional("icon"): str,
+    }
 )
 @websocket_api.async_response
 async def update_category(hass: Any, connection: Any, msg: dict[str, Any]) -> None:
@@ -64,7 +73,9 @@ async def update_category(hass: Any, connection: Any, msg: dict[str, Any]) -> No
         hass,
         connection,
         msg,
-        lambda: _store(hass).async_update_category(msg["category_id"], msg["name"]),
+        lambda: _store(hass).async_update_category(
+            msg["category_id"], msg["name"], msg.get("icon")
+        ),
     )
 
 
