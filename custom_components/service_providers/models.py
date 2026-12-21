@@ -76,6 +76,7 @@ def normalize_provider(
 ) -> dict[str, Any]:
     name = " ".join(_text(data.get("name"), "Nome do prestador", True).split())
     phone = _text(data.get("phone"), "Telefone", True)
+    description = _text(data.get("description"), "Descrição do prestador")
     category_ids = list(dict.fromkeys(data.get("category_ids") or []))
     if not category_ids:
         raise ValueError("O prestador deve ter pelo menos uma categoria")
@@ -84,6 +85,7 @@ def normalize_provider(
     return {
         "name": name,
         "phone": phone,
+        "description": description,
         "category_ids": category_ids,
         "rating": validate_rating(data.get("rating")),
     }

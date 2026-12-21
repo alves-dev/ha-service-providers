@@ -51,6 +51,7 @@ Os nomes abaixo são conceituais. A implementação pode adaptá-los às conven�
 | `id` | identificador estável | Sim | Gerado pela integração; não deve mudar em edições. |
 | `name` | texto | Sim | Nome de exibição; remover espaços excedentes e rejeitar valor vazio. |
 | `phone` | texto | Sim | Um único número de telefone. Preservar código de país/DDD e permitir formatação; validar que não esteja vazio. |
+| `description` | texto | Não | Descrição geral do prestador, independente dos serviços realizados. |
 | `category_ids` | lista de identificadores | Sim | Uma ou mais categorias existentes. |
 | `rating` | objeto ou nulo | Não | Uma avaliação atual com as três notas descritas na seção 5.3. |
 | `created_at` | data/hora interna | Sim | Gerada pelo sistema para ordenação e auditoria básica de criação. |
