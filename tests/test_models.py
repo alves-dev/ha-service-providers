@@ -9,11 +9,25 @@ from custom_components.service_providers.models import (
 
 def test_provider_requires_existing_category_and_normalizes_name():
     result = normalize_provider(
-        {"name": "  José   Silva ", "phone": " (34) 99999-0000 ", "category_ids": ["cat-1"]},
+        {
+            "name": "  José   Silva ",
+            "phone": " (34) 99999-0000 ",
+            "description": "  Eletricista residencial ",
+            "category_ids": ["cat-1"],
+        },
         {"cat-1": {"id": "cat-1"}},
     )
     assert result["name"] == "José Silva"
     assert result["phone"] == "(34) 99999-0000"
+    assert result["description"] == "Eletricista residencial"
+
+
+def test_provider_description_is_optional_for_legacy_data():
+    result = normalize_provider(
+        {"name": "José", "phone": "1", "category_ids": ["cat-1"]},
+        {"cat-1": {"id": "cat-1"}},
+    )
+    assert result["description"] == ""
 
 
 def test_provider_rejects_missing_category():

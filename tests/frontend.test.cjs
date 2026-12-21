@@ -26,6 +26,14 @@ const provider = {
   categories: [{ name: '<Elétrica>' }], rating: { price: 4, timeliness: 5, quality: 4 }, services: [],
 };
 
+test('provider description is displayed and escaped in the card and admin panel', () => {
+  const described = { ...provider, description: 'Especialista em <elétrica> residencial' };
+  const card = loadComponent('service-providers-card', 'service-providers-card.js');
+  const panel = loadComponent('service-providers-admin', 'service-providers-admin.js');
+  assert.match(card.providerTemplate(described), /Descrição[\s\S]*Especialista em &lt;elétrica&gt; residencial/);
+  assert.match(panel.providerTemplate(described), /Descrição[\s\S]*Especialista em &lt;elétrica&gt; residencial/);
+});
+
 test('card displays average, escapes data and links a Brazilian number', () => {
   const card = loadComponent('service-providers-card', 'service-providers-card.js');
   const html = card.providerTemplate(provider);
@@ -52,6 +60,35 @@ test('admin panel presents the average only when rated', () => {
   const panel = loadComponent('service-providers-admin', 'service-providers-admin.js');
   assert.match(panel.providerTemplate(provider), /Média 4,3 de 5/);
   assert.match(panel.providerTemplate({ ...provider, rating: null }), /Sem avaliação/);
+});
+
+test('admin panel filters providers by name and category', () => {
+  const panel = loadComponent('service-providers-admin', 'service-providers-admin.js');
+  panel.data = {
+    categories: [{ id: 'electric', name: 'Elétrica' }, { id: 'paint', name: 'Pintura' }],
+    providers: [
+      { id: '1', name: 'Maria', category_ids: ['electric'] },
+      { id: '2', name: 'João', category_ids: ['paint'] },
+      { id: '3', name: 'Marcos', category_ids: ['paint'] },
+    ],
+  };
+  assert.equal([...panel.filteredProviders].map((item) => item.name).join('|'), ['João', 'Marcos', 'Maria'].sort((a, b) => a.localeCompare(b, 'pt-BR')).join('|'));
+  panel._providerSearch = 'mar';
+  assert.equal([...panel.filteredProviders].map((item) => item.name).join('|'), ['Maria', 'Marcos'].sort((a, b) => a.localeCompare(b, 'pt-BR')).join('|'));
+  panel._providerCategory = 'paint';
+  assert.equal([...panel.filteredProviders].map((item) => item.name).join('|'), 'Marcos');
+});
+
+test('admin panel and card show the service description without opening edit', () => {
+  const service = { id: 'service-1', provider_id: '1', description: 'Troca de torneira', comment: 'Verificar vedação', service_date: '2026-02-21', amount: 300 };
+  const panel = loadComponent('service-providers-admin', 'service-providers-admin.js');
+  const card = loadComponent('service-providers-card', 'service-providers-card.js');
+  const withService = { ...provider, services: [service] };
+
+  assert.match(panel.providerTemplate(withService), /Descrição[\s\S]*Troca de torneira/);
+  assert.match(panel.providerTemplate(withService), /Comentário[\s\S]*Verificar vedação/);
+  assert.match(card.providerTemplate(withService), /Descrição[\s\S]*Troca de torneira/);
+  assert.doesNotMatch(card.providerTemplate(withService), /Comentário|Verificar vedação/);
 });
 
 
